@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplex house hack calculator</title>
+<meta name="claude:search" content="Scenario calculator for a first-time homebuyer weighing an FHA duplex purchase, living in one unit and renting the other. Adjust price, down payment, rate, rent and costs to compare monthly cost, cash needed, and 30-year buying versus renting net worth. Includes plain-English notes on FHA mortgage insurance, closing costs and rental income.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: short intro, inputs beside live results, 30-year buy vs rent comparison, then plain-English notes */
+:root{
+  --bg:#0A1C14; --panel:#10281C; --panel2:#163826; --line:#24503A;
+  --text:#F1EBDD; --muted:#A9BFB0; --accent:#C9A24B; --good:#7BE0A8; --bad:#FF8A7A; --rent:#8FB8FF;
+  --display:"Montserrat",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.55;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 56px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,5vw,38px);margin:0 0 8px;text-wrap:balance;line-height:1.15}
+h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 10px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0}
+.muted{color:var(--muted)}
+.sec{margin-top:36px}
+.sec>h2{margin-bottom:6px}
+.sec>.lead{color:var(--muted);max-width:68ch;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.brand{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:0 0 14px;margin-bottom:22px;border-bottom:2px solid var(--accent)}
+.brand .nm{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:18px}
+.brand .sub{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:2px}
+@media (max-width:480px){.brand .sub{letter-spacing:.06em;font-size:11px}}
+.brand .reach{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.brand .reach a{color:var(--text);text-decoration:none}
+.brand .reach a:hover{text-decoration:underline}
+.foot{margin-top:28px;padding-top:16px;border-top:2px solid var(--accent);font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.eho{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--text);font-size:13px;font-weight:600}
+.foot b{color:var(--text);font-family:var(--display);letter-spacing:.06em;text-transform:uppercase}
+</style>
+<div class="brand">
+  <div><span class="nm">Nawaad Haque</span><span class="sub">Licensed Agent &middot; Virtual Properties Realty.Net, LLC</span></div>
+  <div class="reach"><a href="tel:6789796676">678.979.6676</a><a href="mailto:nawaadrealestate@gmail.com">nawaadrealestate@gmail.com</a><span>Instagram @nawaadrealestate</span></div>
+</div>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.top p{max-width:62ch;color:var(--muted)}
+.for{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.for input{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit;min-width:220px}
+.intro{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.intro ul{margin:0;padding-left:18px;color:var(--muted)}
+</style>
+<header>
+  <div class="top">
+    <div>
+      <h1>Duplex house hack calculator</h1>
+      <p>Buy a duplex, live in one unit, rent the other. Use this to compare scenarios side by side and decide what makes sense for you.</p>
+    </div>
+  </div>
+  <div class="intro">
+    <p><b>How it works, in short</b></p>
+    <ul>
+      <li>An FHA loan allows a small down payment on a 2 to 4 unit home if you live in one of the units.</li>
+      <li>Rent from the other unit goes toward the monthly cost of owning.</li>
+      <li>After the first year you can stay, sell, or rent out both units.</li>
+    </ul>
+    <p class="muted" style="font-size:14px;margin-top:4px">Every number below is an editable placeholder, not a quote or a prediction. Change them to match a real home and see how the results move. This is an educational tool, not financial, investment, tax or legal advice.</p>
+  </div>
+</header>
+
+<section class="sec">
+  <h2>Run the numbers</h2>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grp-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;font-weight:700}
+.field{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin-bottom:16px}
+.field label{font-size:14px}
+.field .num{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.field .num span{color:var(--muted);font-size:13px}
+.field input[type=number]{width:84px;background:transparent;border:0;color:var(--text);font:inherit;text-align:right;outline:none}
+.field input[type=range]{grid-column:1 / -1;width:100%;accent-color:var(--accent)}
+.field .num:focus-within,input[type=range]:focus-visible,select:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.field .hint{grid-column:1 / -1;font-size:12.5px;color:var(--muted);margin-top:-2px}
+select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:16px}
+.chk small{display:block;color:var(--muted);font-size:12.5px}
+.auto{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.auto b{color:var(--text);font-weight:500}
+</style>
+  <div class="grid">
+    <aside class="stack" id="inputs" aria-label="Assumptions"></aside>
+
+    <div class="stack" id="results" aria-live="polite">
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font-family:var(--display);font-weight:600;font-size:28px;margin-top:2px}
+.tile .s{font-size:13px;color:var(--muted);margin-top:2px}
+.tile.hero{border-color:var(--accent)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+</style>
+      <section class="card">
+        <div class="tiles">
+          <div class="tile"><div class="k">Total monthly cost</div><div class="v" id="tTotal"></div><div class="s" id="tTotalS"></div></div>
+          <div class="tile"><div class="k">Rent from other unit</div><div class="v" id="tRent"></div><div class="s" id="tRentS"></div></div>
+          <div class="tile hero"><div class="k">Your monthly cost to live here</div><div class="v" id="tNet"></div><div class="s" id="tNetS"></div></div>
+          <div class="tile"><div class="k">Cash needed to buy</div><div class="v" id="tCash"></div><div class="s" id="tCashS"></div></div>
+        </div>
+      </section>
+
+<style>
+.bd{display:flex;flex-direction:column;gap:8px}
+.bd .row{display:grid;grid-template-columns:150px 1fr 80px;gap:10px;align-items:center;font-size:14px}
+@media (max-width:480px){.bd .row{grid-template-columns:110px 1fr 70px;font-size:13px}}
+.bd .bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bd .bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.bd .row.cr .bar i{background:var(--good)}
+.bd .row b{text-align:right;font-weight:500}
+.bd .tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:4px;font-weight:700}
+.cmp{margin-top:14px;padding:12px;border-radius:10px;background:var(--panel2);font-size:14px;display:flex;flex-direction:column;gap:6px}
+</style>
+      <section class="card">
+        <h2>Where the monthly money goes</h2>
+        <div class="bd" id="bd"></div>
+        <div class="cmp" id="cmp"></div>
+      </section>
+
+<style>
+.ret{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.ret .tile .v{font-size:22px}
+.rowh{font:700 14px Montserrat,Inter,sans-serif;margin:6px 0 8px;color:var(--text)}
+.ret.r3{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.ret.hold{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+</style>
+      <section class="card">
+        <h2>The first year</h2>
+        <p class="muted" style="font-size:14px;margin-bottom:12px">Buying usually starts behind renting. Closing costs, repairs and the cost of selling come out first, and equity takes time to build.</p>
+        <h3 class="rowh">If you buy</h3>
+        <div class="ret r3">
+          <div class="tile"><div class="k">Cash you put in</div><div class="v" id="r1c"></div><div class="s">down payment, closing costs, repairs</div></div>
+          <div class="tile"><div class="k">Cost to live there, year 1</div><div class="v neg" id="r1n"></div><div class="s">all monthly costs minus the rent you collect</div></div>
+          <div class="tile"><div class="k">Home equity you own</div><div class="v" id="r1e"></div><div class="s">after selling costs</div></div>
+        </div>
+        <h3 class="rowh">If you rent instead</h3>
+        <div class="ret r3">
+          <div class="tile"><div class="k">Cash you keep</div><div class="v" id="r1c2"></div><div class="s">not spent on closing, repairs or a down payment</div></div>
+          <div class="tile"><div class="k">Rent you pay, year 1</div><div class="v neg" id="r1rp"></div><div class="s">your current rent, with the growth you set</div></div>
+          <div class="tile"><div class="k">Cash left after rent</div><div class="v" id="r1l"></div><div class="s">cash kept minus rent paid</div></div>
+        </div>
+        <p id="r1note" style="font-size:14px"></p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<style>
+#chart{width:100%;height:auto;display:block}
+.rndrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}
+.rndbtn{font:600 13px Inter,system-ui,sans-serif;color:#0A1C14;background:var(--accent);border:0;border-radius:999px;padding:9px 16px;cursor:pointer}
+.rndbtn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.rndnote{font-size:12.5px;color:var(--muted);flex:1 1 220px}
+.sub2{margin:22px 0 6px;font:700 16px Montserrat,Inter,sans-serif}
+.how2{font-size:13px;color:var(--muted);line-height:1.55;margin:10px 0 0}
+tr.y0 td{border-bottom:1px solid var(--line);font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:8px 0 14px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.verdict{font-size:16px;margin:0 0 14px;max-width:70ch}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.pc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pc h3{font-family:var(--display);font-weight:600;font-size:15px;margin:0 0 8px}
+.pc.buy h3{color:var(--good)}.pc.rent h3{color:var(--rent)}
+.pc .ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.pc .ln b{font-weight:500;white-space:nowrap}
+.pc .ln.sub{font-weight:600}
+.pc .ln.tot{border-bottom:0;border-top:2px solid var(--accent);margin-top:4px;font-size:16px}
+.pc .ln.tot b{font-weight:700}
+.why{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.bk{display:flex;flex-direction:column;gap:6px;font-size:14px;margin:0 0 18px;padding:12px 14px;border-radius:10px;background:var(--panel2)}
+.bk p{margin:0}
+.bk .muted{font-size:12.5px}
+.scroll{overflow-x:auto}
+.swipe{display:none;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+@media (max-width:640px){.swipe{display:block}}
+.how{margin-top:14px;font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.be{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14px}
+</style>
+<section class="sec">
+  <h2>Buying vs renting over 30 years</h2>
+  <p class="lead">This is built from historical averages and is drawn as smooth lines. Real home values and rents move unevenly, can stall or fall for years, and depend on the market, interest rates and local conditions. Nothing here is guaranteed. Lower the growth numbers to see a more cautious version.</p>
+  <div class="card">
+    <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Projected home value, home equity, rental income collected, and total rent paid over 30 years"></svg>
+    <div class="rndrow"><button type="button" id="rndBtn" class="rndbtn">Randomize home prices</button><button type="button" id="rndReset" class="rndbtn ghost" style="display:none">Back to average</button><span id="rndNote" class="rndnote"></span></div>
+    <div class="legend">
+      <span><i style="background:var(--accent);opacity:.7"></i>Home value</span>
+      <span><i style="background:var(--good)"></i>Home equity (appreciation, after selling costs)</span>
+      <span><i style="background:var(--text)"></i>Rental income collected (cash flow)</span>
+      <span><i style="background:var(--bad)"></i>Total rent paid, shown as money out (builds no equity)</span>
+    </div>
+    <div class="be" id="be"></div>
+    <div class="ret hold" id="holdTiles"></div>
+    <div class="bk" id="holdBreak"></div>
+    <div class="field" style="margin:0 0 16px"><label for="n_yrs">Look at year</label>
+      <div class="num"><input type="number" id="n_yrs" min="1" max="30" step="1" value="30"><span>of 30</span></div>
+      <input type="range" id="r_yrs" min="1" max="30" step="1" value="30" aria-label="Year to look at"></div>
+    <p class="swipe">Swipe the table sideways to see every column.</p>
+    <div class="scroll"><table id="tbl"></table></div>
+
+    <div class="how">
+      <p><b>Home equity</b> is the home's value minus selling costs minus what is still owed. It grows with appreciation and with every loan payment. <b>Rental income</b> is the cash flow from the other unit, added up over the years.</p>
+      <p><b>Randomize home prices</b> replaces the smooth average with a bumpy example. Each year's price change is picked at random around your average, with the size of the swings set by the yearly swing setting, and kept inside the national historical range (about -8% to +23% in a year, FHFA). Click again for a different example. It is an illustration, not a forecast.</p>
+      <p>The buying path includes rent from the other unit. If that rent keeps rising and the unit stays rented, the fixed loan payment gets cheaper compared with rent over time, which is why buying can pull far ahead in the later years. A long vacancy, a lower rent or slower growth would shrink that gap, so try those scenarios too.</p>
+      <p>Both paths start from the same cash and use the growth and investment return you set on the left. Taxes on rental income and investments are not included.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#cfchart{width:100%;height:auto;display:block}
+</style>
+<section class="sec">
+  <h2>Cash flow, and what changes when the loan is paid off</h2>
+  <p class="lead" id="cfLead"></p>
+  <div class="card">
+    <svg id="cfchart" viewBox="0 0 640 280" role="img" aria-label="Monthly cash flow from the duplex by year, rent collected minus all costs"></svg>
+    <div class="legend">
+      <span><i style="background:var(--good)"></i>Duplex puts money in your pocket</span>
+      <span><i style="background:var(--bad)"></i>You pay out of pocket</span>
+    </div>
+    <p class="how">Cash flow is rent collected (after vacancy) minus the loan payment, mortgage insurance, taxes, insurance, maintenance and the utilities you cover. It is before income taxes. It assumes the other unit stays rented and costs and rent grow at the rates you set.</p>
+  </div>
+</section>
+
+<style>
+.faq{display:flex;flex-direction:column;gap:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0}
+summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:20px;line-height:1}
+details[open] summary::after{content:"\2212"}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+details .body{padding:0 16px 14px;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:8px;max-width:75ch}
+details .body b{color:var(--text);font-weight:500}
+.fine{font-size:12.5px;color:var(--muted);margin-top:20px;max-width:80ch}
+</style>
+<section class="sec">
+  <h2>Good to know</h2>
+  <p class="lead">Short answers to common questions. Tap one to open it.</p>
+  <div class="faq">
+    <details><summary>How does an FHA loan work for a duplex?</summary><div class="body">
+      <p>FHA loans are backed by the federal government. You can buy a 2 to 4 unit home with <b>3.5% down</b> and a credit score of 580 or higher, as long as you live in one unit. A duplex has no extra rent "self-sufficiency" test. Loan limits in the Atlanta area are well above a $300K price, so the limit is not a factor here.</p></div></details>
+    <details><summary>What is FHA mortgage insurance (MIP)?</summary><div class="body">
+      <p>Every FHA loan has mortgage insurance, which protects the lender if you stop paying. The <b>upfront premium is 1.75%</b> of the loan, usually added to the loan instead of paid in cash. The <b>annual premium</b> is paid monthly with the mortgage: 0.55% a year with less than 5% down, 0.50% with 5% or more down.</p>
+      <p>With <b>less than 10% down</b> the annual premium lasts for the life of the loan. With 10% or more down it stops after 11 years. Some borrowers later refinance into a conventional loan once they have enough equity.</p></div></details>
+    <details><summary>Can the seller pay closing costs?</summary><div class="body">
+      <p>Sometimes. On FHA loans, sellers are often more open to paying part of the buyer's closing costs, and FHA allows seller contributions up to 6% of the price. Whether a seller agrees depends on the market and the home. The slider runs from 0% to 3% so you can compare a fully seller-paid closing with paying it yourself. Your lender's loan estimate shows the actual figure.</p></div></details>
+    <details><summary>How does the lender count the rent?</summary><div class="body">
+      <p>Lenders usually count about <b>75% of the rent</b> toward qualifying income, to allow for vacancy and upkeep. The rent actually collected is the full amount.</p>
+      <p>Some pre-approvals are tied to the second unit being leased. If yours is, ask your lender exactly what satisfies that condition, such as a signed lease or the market rent the appraiser reports. Lenders can add their own rules on top of FHA's.</p></div></details>
+    <details><summary>What if the other unit sits empty?</summary><div class="body">
+      <p>The full payment is still due. The vacancy setting reserves part of the rent for empty months, and a cash cushion of a few months of payments helps. Check what similar units nearby actually rent for before settling on a rent number.</p></div></details>
+    <details><summary>What about repairs?</summary><div class="body">
+      <p>Plan for two kinds. Repairs right after closing go in the "Repairs after closing" line. Ongoing upkeep goes in "Maintenance." An FHA appraisal also checks the home's safety and condition, so some issues may need to be fixed before or soon after closing. If a home needs real work, ask your lender about an FHA 203(k) renovation loan.</p></div></details>
+    <details><summary>Are the growth numbers guaranteed?</summary><div class="body">
+      <p>No. Home values and rents have risen roughly 3% to 4% a year on average over the long run in the US, but it varies by year, area and market conditions, and some years are flat or down. The 30-year view smooths that into a straight average so it is easy to compare scenarios. It is not a forecast.</p></div></details>
+    <details><summary>What happens after the first year?</summary><div class="body">
+      <p>After living there for at least a year you can keep living there, sell, or move out and rent both units. Moving out turns it into an investment property, and rental income is taxable, so it is worth talking to a tax professional.</p></div></details>
+  </div>
+  <p class="fine"><b>Not financial advice.</b> This page is an educational planning tool. It is not financial, investment, tax or legal advice, a loan offer or commitment to lend, or a guarantee of future home values, rents, returns or results. Talk to a licensed lender, a tax professional and an attorney about your own situation before making decisions. The projections use simple averages and the numbers you enter, so real results will differ, and you can lose money buying a home or investing. FHA figures reflect published 2026 rules, and the starting rate reflects FHA 30-year averages reported in December 2026, which ranged from about 6.7% to 7.1%. Your actual rate, insurance and taxes will differ. Annual mortgage insurance is approximated on the base loan balance. Historical home price figures are national averages from FHFA data; local results vary.</p>
+</section>
+
+<footer class="foot">
+  <span><b>Nawaad Haque</b> &middot; Licensed Georgia Real Estate Agent &middot; GA License #452018</span>
+  <span>Virtual Properties Realty.Net, LLC &middot; Office 770.495.5050 &middot; Cell 678.979.6676 &middot; nawaadrealestate@gmail.com</span>
+  <span class="eho"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.5 2.5 11H5v10h14V11h2.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="8" y="11.2" width="8" height="2" fill="currentColor"/><rect x="8" y="15" width="8" height="2" fill="currentColor"/></svg><span>Equal Housing Opportunity</span></span>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var cfg = [
+    {g:"The home and loan"},
+    {id:"price",label:"Purchase price",min:200000,max:450000,step:5000,v:300000,pre:"$"},
+    {id:"down",label:"Down payment",min:3.5,max:25,step:0.5,v:3.5,suf:"%",hint:"FHA minimum is 3.5%. A bigger down payment lowers the monthly payment but takes more cash up front."},
+    {id:"rate",label:"Interest rate",min:4,max:9,step:0.125,v:7,suf:"%",hint:"FHA 30-year rates are averaging about 6.7% to 7.1% right now. Your lender will quote the real rate."},
+    {id:"closing",label:"Closing costs you pay",min:0,max:3,step:0.25,v:3,suf:"%",hint:"Percent of price. On FHA loans, sellers are often more open to paying part of the buyer's closing costs, so this is worth negotiating. Slide to 0% to see a fully seller-paid closing."},
+    {id:"finUp",chk:true,label:"Add the 1.75% upfront mortgage insurance to the loan",hint:"Most FHA buyers do. It means less cash at closing and a slightly bigger loan.",v:true},
+    {id:"repairs",label:"Repairs after closing",min:0,max:60000,step:1000,v:10000,pre:"$",hint:"One-time fixes before or soon after moving in. Repairs can build equity: if the work raises what the home is worth by more than it cost, that gain can show up as equity right away, for example if the home is reappraised. It is not guaranteed and depends on the work and what similar homes sell for."},
+    {id:"repval",label:"Value the repairs may add",min:0,max:60000,step:1000,v:0,pre:"$",hint:"Optional. Leave at $0 to be conservative, or enter what an agent or appraiser thinks the repairs would add."},
+    {g:"Rent and living costs"},
+    {id:"rent",label:"Rent for the other unit",min:800,max:3500,step:25,v:1600,pre:"$",suf:"/mo",hint:"Check what similar units nearby actually rent for."},
+    {id:"vac",label:"Vacancy allowance",min:0,max:15,step:1,v:5,suf:"%",hint:"Share of rent set aside for months the unit is empty. Investors commonly plan around 5% as a rule of thumb, which is about 2.5 weeks a year. Older or harder-to-rent units may justify more."},
+    {id:"alt",label:"What you would pay to rent elsewhere",min:800,max:3500,step:25,v:1500,pre:"$",suf:"/mo",hint:"Used for the buying vs renting comparison."},
+    {g:"Yearly ownership costs"},
+    {id:"tax",label:"Property tax",min:0.5,max:2,step:0.05,v:1.1,suf:"%",hint:"Percent of price per year. 1.1% is a general ballpark. The real number depends on the county and the home's assessed value and can change after a sale, so look up the actual tax figure for each home."},
+    {id:"ins",label:"Homeowners insurance",min:800,max:5000,step:50,v:2000,pre:"$",suf:"/yr",hint:"Georgia averages reported in 2026 range from roughly $1,700 to $3,200 a year depending on the source, and metro Atlanta tends to run higher. A duplex with a tenant can cost more than a single-family home. Get a real quote."},
+    {id:"maint",label:"Maintenance",min:0,max:3,step:0.25,v:1,suf:"%",hint:"Percent of price per year. A common rule of thumb is about 1%. Older homes, and duplexes with two sets of kitchens, baths and systems, can run 1.5% to 2% or more."},
+    {id:"util",label:"Utilities you cover for the tenant",min:0,max:500,step:10,v:100,pre:"$",suf:"/mo",hint:"Shared meters mean the owner often pays."},
+    {g:"How things grow"},
+    {id:"app",label:"Home appreciation",min:0,max:8,step:0.25,v:3.5,suf:"%",hint:"Average per year. Long run US average is roughly 3 to 4 percent, but it varies by year, area and market conditions. Real prices rise and fall unevenly and can be flat or drop for years."},
+    {id:"vol",label:"Yearly swing in home prices",min:0,max:10,step:0.5,v:5,suf:"%",hint:"Used when you click Randomize home prices on the chart. Home prices do not move in a straight line. Nationally, FHFA's index has swung from about -8% in a year (2008) to about +23% (2021), and the long-run average is roughly 4% a year. 5% is a rough typical swing around the average. Your area can be calmer or wilder. Set it to 0 for no swings."},
+    {id:"rg",label:"Rent growth",min:0,max:8,step:0.25,v:3,suf:"%",hint:"Average per year. Rents have historically risen roughly 3 to 4 percent a year, but not evenly, and it varies by area, year and market conditions."},
+    {id:"eg",label:"Cost growth",min:0,max:8,step:0.25,v:3,suf:"%",hint:"Average per year for taxes, insurance and upkeep."},
+    {id:"inv",label:"Return on the cash you keep if you rent",min:0,max:10,step:0.25,v:6,suf:"%",hint:"For the renting comparison. If you rented, you would keep your up-front cash and it could earn this return, such as 6%. Higher returns usually come with more risk and can lose money. This is not applied to the buying side."},
+    {id:"sell",label:"Selling costs",min:0,max:9,step:0.5,v:6,suf:"%",hint:"Agent fees and closing costs when selling. Counted when showing what buying is worth."}
+  ];
+  var S = {term:30, yrs:30};
+  var inputsEl = document.getElementById("inputs");
+  var card=null;
+  function $(id){return document.getElementById(id);}
+  cfg.forEach(function(c){
+    if(c.g){
+      card=document.createElement("section");card.className="card";
+      var t=document.createElement("p");t.className="grp-title";t.textContent=c.g;card.appendChild(t);
+      inputsEl.appendChild(card);
+      if(c.g==="The home and loan"){
+        var f=document.createElement("div");f.className="field";
+        f.innerHTML='<label for="term">Loan term</label><select id="term"><option value="30">30 years</option><option value="15">15 years</option></select><div class="hint">FHA fixed-rate loan. A 15-year loan builds equity faster but the payment is much higher.</div>';
+        card.appendChild(f);
+        f.querySelector("select").addEventListener("change",function(e){S.term=+e.target.value;render();});
+        var a=document.createElement("div");a.className="auto";a.id="autoBox";card.appendChild(a);
+      }
+      return;
+    }
+    if(c.chk){
+      S[c.id]=c.v;
+      var d=document.createElement("div");d.className="chk";
+      d.innerHTML='<input type="checkbox" id="c_'+c.id+'" checked><label for="c_'+c.id+'">'+c.label+'<small>'+c.hint+'</small></label>';
+      card.appendChild(d);
+      d.querySelector("input").addEventListener("change",function(e){S[c.id]=e.target.checked;render();});
+      return;
+    }
+    S[c.id]=c.v;
+    var f=document.createElement("div");f.className="field";
+    f.innerHTML='<label for="n_'+c.id+'">'+c.label+'</label>'+
+      '<div class="num">'+(c.pre?'<span>'+c.pre+'</span>':'')+'<input type="number" id="n_'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.v+'">'+(c.suf?'<span>'+c.suf+'</span>':'')+'</div>'+
+      '<input type="range" id="r_'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.v+'" aria-label="'+c.label+'">'+
+      (c.hint?'<div class="hint">'+c.hint+'</div>':'');
+    card.appendChild(f);
+    var n=f.querySelector("#n_"+c.id), r=f.querySelector("#r_"+c.id);
+    r.addEventListener("input",function(){n.value=r.value;S[c.id]=+r.value;render();});
+    n.addEventListener("input",function(){var x=parseFloat(n.value);if(isNaN(x))return;S[c.id]=x;r.value=x;render();});
+  });
+  (function(){
+    function gauss(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    $("rndBtn").addEventListener("click",function(){
+      var p=[];for(var i=0;i<40;i++){var x=S.app/100+(S.vol/100)*gauss();p.push(Math.max(-0.082,Math.min(0.231,x)));}
+      S.path=p;render();
+    });
+    $("rndReset").addEventListener("click",function(){S.path=null;render();});
+  })();
+  (function(){
+    var n=$("n_yrs"), r=$("r_yrs");
+    r.addEventListener("input",function(){n.value=r.value;S.yrs=+r.value;render();});
+    n.addEventListener("input",function(){var x=Math.min(30,Math.max(1,Math.round(parseFloat(n.value))));if(isNaN(x))return;S.yrs=x;r.value=x;render();});
+  })();
+
+  function money(x){var s=Math.round(Math.abs(x)).toLocaleString("en-US");return (x<0?"-$":"$")+s;}
+  function k(x){var a=Math.abs(x),s=x<0?"-":"";return a>=1e6?s+"$"+(a/1e6).toFixed(2)+"M":s+"$"+Math.round(a/1000)+"K";}
+
+  function calc(){
+    var P=S.price, down=P*S.down/100, base=P-down, n=S.term*12, r=S.rate/100/12;
+    var ufmip=base*0.0175;
+    var L=S.finUp?base+ufmip:base;
+    var pmt = r===0 ? L/n : L*r/(1-Math.pow(1+r,-n));
+    var ltv=base/P;
+    var mipRate = (S.term<=15) ? (ltv>0.90?0.0040:0.0015) : (ltv>0.95?0.0055:0.0050);
+    var mipYears = ltv>0.90 ? 999 : 11;
+    var closing=P*S.closing/100;
+    var cashIn=down+closing+S.repairs+(S.finUp?0:ufmip);
+    var mip=base*mipRate/12, tax=P*S.tax/100/12, ins=S.ins/12, maint=P*S.maint/100/12, util=S.util;
+    var total=pmt+mip+tax+ins+maint+util;
+    var rentNet=S.rent*(1-S.vac/100);
+    var net=total-rentNet;
+    var V0=P+S.repval, inv=S.inv/100;
+    function bal(kk){var m=kk*12; if(m>=n)return 0; return r===0?L-pmt*m:L*Math.pow(1+r,m)-pmt*(Math.pow(1+r,m)-1)/r;}
+    var years=[], saved=0, rentFV=0, buyCash=0, rentPaid=0, be=null;
+    for(var t=1;t<=40;t++){
+      var gE=Math.pow(1+S.eg/100,t-1), gR=Math.pow(1+S.rg/100,t-1);
+      var b0=bal(t-1), b1=bal(t);
+      var mipY = t<=mipYears ? b0*(base/L)*mipRate : 0;
+      var costY = pmt*(t<=S.term?12:0) + (P*S.tax/100 + S.ins + P*S.maint/100 + S.util*12)*gE + mipY;
+      var rentY = S.rent*12*(1-S.vac/100)*gR;
+      var netY = costY-rentY, altY=S.alt*12*gR, diff=netY-altY;
+      rentFV = rentFV*(1+inv) + Math.max(diff,0);
+      buyCash += rentY; rentPaid += altY; saved += Math.max(altY-netY,0);
+      var val=S.path?(t===1?V0:years[t-2].val)*(1+S.path[t-1]):V0*Math.pow(1+S.app/100,t);
+      var eq=val*(1-S.sell/100)-b1;
+      var nwBuy=eq+buyCash, nwB2=eq+saved, nwRent=cashIn*Math.pow(1+inv,t)+rentFV;
+      if(be===null && t<=30 && nwBuy>=nwRent) be=t;
+      years.push({t:t,val:val,bal:b1,eq:eq,nwBuy:nwBuy,nwRent:nwRent,diff:nwBuy-nwRent,netY:netY,altY:altY,nwB2:nwB2,diff2:nwB2-nwRent,saved:saved,paid:b0-b1,buyCash:buyCash,rentPaid:rentPaid,negRent:-rentPaid,cf:(rentY-costY)/12,rentFV:rentFV,cashG:cashIn*Math.pow(1+inv,t),sellAmt:val*S.sell/100});
+    }
+    return {down:down,base:base,ufmip:ufmip,L:L,pmt:pmt,mipRate:mipRate,mipYears:mipYears,closing:closing,cashIn:cashIn,mip:mip,tax:tax,ins:ins,maint:maint,util:util,total:total,rentNet:rentNet,net:net,years:years,be:be,V0:V0};
+  }
+
+  function render(){
+    var c=calc(), y1=c.years[0], H=S.yrs, yh=c.years[H-1];
+
+    $("autoBox").innerHTML='Loan amount <b>'+money(c.L)+'</b>'+(S.finUp?' (includes '+money(c.ufmip)+' upfront mortgage insurance)':'')+'<br>Annual mortgage insurance <b>'+(c.mipRate*100).toFixed(2)+'%</b>, paid '+(c.mipYears>=999?'for the life of the loan':'for 11 years')+'.<br>Lender may count about <b>'+money(S.rent*0.75)+'/mo</b> of the rent (75%).';
+
+    $("tTotal").textContent=money(c.total);
+    $("tTotalS").textContent="Loan "+money(c.L)+" at "+S.rate+"%";
+    $("tRent").textContent=money(c.rentNet);
+    $("tRentS").textContent=money(S.rent)+" rent less "+S.vac+"% vacancy";
+    $("tNet").textContent=money(Math.max(c.net,0));
+    $("tNetS").textContent=c.net<=0?"The rent covers everything":"Renting elsewhere: "+money(S.alt);
+    $("tCash").textContent=money(c.cashIn);
+    $("tCashS").textContent=money(c.down)+" down, "+money(c.closing)+" closing, "+money(S.repairs)+" repairs"+(S.finUp?"":", "+money(c.ufmip)+" mortgage insurance");
+
+    var items=[["Loan principal and interest",c.pmt],["Mortgage insurance (MIP)",c.mip],["Property tax",c.tax],["Homeowners insurance",c.ins],["Maintenance",c.maint],["Tenant utilities",c.util]];
+    var mx=Math.max(c.total,c.rentNet), h="";
+    items.forEach(function(i){h+='<div class="row"><span>'+i[0]+'</span><span class="bar"><i style="width:'+(i[1]/mx*100)+'%"></i></span><b>'+money(i[1])+'</b></div>';});
+    h+='<div class="row cr"><span>Rent collected</span><span class="bar"><i style="width:'+(c.rentNet/mx*100)+'%"></i></span><b>-'+money(c.rentNet)+'</b></div>';
+    h+='<div class="tot"><span>You pay each month</span><span>'+money(c.net)+'</span></div>';
+    $("bd").innerHTML=h;
+    var d1=S.alt-c.net, need=c.total/(1-S.vac/100);
+    $("cmp").innerHTML=(d1>=0
+      ? '<span>Living here costs about <b class="pos">'+money(d1)+' less per month</b> than renting a similar place at '+money(S.alt)+'.</span>'
+      : '<span>Living here costs about <b class="neg">'+money(-d1)+' more per month</b> than renting a similar place at '+money(S.alt)+'. Equity and the monthly rent are the tradeoff.</span>')+
+      '<span class="muted">Rent needed for the tenant to cover the whole payment: about '+money(need)+'/mo.</span>';
+
+    function gl(el,v){el.textContent=(v>=0?"+":"-")+money(Math.abs(v));el.className="v "+(v>=0?"pos":"neg");}
+    $("r1c").textContent=money(c.cashIn);
+    $("r1n").textContent="-"+money(y1.netY);
+    $("r1e").textContent=money(y1.eq);
+    $("r1c2").textContent=money(c.cashIn);
+    $("r1rp").textContent="-"+money(y1.altY);
+    $("r1l").textContent=money(c.cashIn-y1.altY);
+    var buyStand=y1.eq-y1.netY, rentStand=c.cashIn-y1.altY, gap1=rentStand-buyStand;
+    $("r1note").innerHTML= gap1<=0 ? 'After year one, buying is already even or ahead of renting.' : 'Add it up: buying leaves you with '+money(y1.eq)+' of equity after '+money(y1.netY)+' of living costs, which is <b>'+money(buyStand)+'</b>. Renting leaves <b>'+money(rentStand)+'</b> of cash. After year one, buying is <b class="neg">'+money(gap1)+' behind</b>, mostly from the closing costs and repairs paid up front and the cost of selling. You paid the loan down by '+money(y1.paid)+'. No investment return is counted on the cash here; the table further down assumes the return you set.';
+
+    var beTxt = c.be===null
+      ? 'Under these numbers, buying does not pull ahead of renting within 30 years.'
+      : (c.be===1 ? 'Under these numbers, buying is ahead of renting from year one.' : 'Under these numbers, buying pulls ahead of renting around <b>year '+c.be+'</b>.');
+    $("be").style.display="none";
+
+    function tile(a,b,c2,st){return '<div class="tile"><div class="k">'+a+'</div><div class="v"'+(st?' style="'+st+'"':'')+'>'+b+'</div><div class="s">'+c2+'</div></div>';}
+    var tag2=S.path?"randomized example":"if average growth holds";
+    $("rndReset").style.display=S.path?"":"none"; $("rndBtn").textContent=S.path?"Randomize again":"Randomize home prices";
+    $("rndNote").textContent=S.path?"Randomized example: yearly price changes picked at random around your average, within the historical range. Not a forecast.":"Home prices do not move in a straight line. Tap to see a bumpier example based on historical swings.";
+    $("holdTiles").innerHTML=
+      tile("Home value, year "+H,money(yh.val),tag2)+
+      tile("Still owed",money(yh.bal),yh.bal===0?"paid off":"on the loan")+
+      tile("Home equity",money(yh.eq),"value minus owed, after selling costs","color:var(--good)")+
+      tile("Rental income",money(yh.buyCash),"rent collected over "+H+" years, after vacancy")+
+      tile("Total rent paid",money(yh.rentPaid),"if you rented instead, builds no equity","color:var(--bad)")+
+      '<div class="tile hero"><div class="k">Equity + rental income</div><div class="v pos">'+money(yh.nwBuy)+'</div><div class="s">at year '+H+'. Before the loan payment, taxes, insurance and upkeep are subtracted</div></div>';
+    $("holdBreak").innerHTML=
+      '<p><b class="pos">Home equity, '+money(yh.eq)+':</b> '+money(yh.val)+' home value, minus '+money(yh.sellAmt)+' selling costs, minus '+money(yh.bal)+' still owed.</p>'+
+      '<p><b>Rental income, '+money(yh.buyCash)+':</b> rent from the other unit over '+H+' years, after vacancy. This is cash flow, kept as cash, not invested.</p>'+
+      '<p><b>Rent paid:</b> over '+H+' years renting would cost about '+money(yh.rentPaid)+' in rent, with no equity built.</p>'+
+      '<p class="muted">Rental income is before income taxes and does not subtract what you pay to own the home (loan, taxes, insurance, maintenance). Amounts are future dollars, not adjusted for inflation.</p>';
+
+    var pick=[1,5,10,15,20,25,30]; if(pick.indexOf(H)<0)pick.push(H); pick.sort(function(a,b){return a-b;});
+    var rows='<thead><tr><th>Year</th><th>Home value</th><th>Loan balance</th><th>If you buy</th><th>If you rent</th><th>Buy minus rent</th></tr></thead><tbody>';
+    pick.forEach(function(t){var d=c.years[t-1];
+      rows+='<tr'+(t===H?' style="color:var(--accent)"':'')+'><td>'+t+'</td><td>'+money(d.val)+'</td><td>'+money(d.bal)+'</td><td>'+money(d.nwB2)+'</td><td>'+money(d.nwRent)+'</td><td>'+money(d.diff2)+'</td></tr>';});
+    $("tbl").innerHTML=rows+'</tbody>';
+    var cw=$("chart").parentNode.clientWidth||640, narrow=cw<520, fs=narrow?12:11;
+    var W=narrow?380:640,Ht=narrow?270:300,L0=narrow?56:62,R0=14,T0=14,B0=36, pw=W-L0-R0, ph=Ht-T0-B0;
+    $("chart").setAttribute("viewBox","0 0 "+W+" "+Ht);
+    var maxV=c.V0, minV=0;
+    for(var i=0;i<30;i++){var d=c.years[i];maxV=Math.max(maxV,d.val,d.eq,d.buyCash);minV=Math.min(minV,d.eq,d.negRent);}
+    var stp0=(maxV-minV)>1200000?500000:250000;
+    var top=Math.ceil(maxV/stp0)*stp0; if(top<=0)top=stp0;
+    var yMin=minV<0?Math.floor(minV/stp0)*stp0:0;
+    function X(t){return L0+(t/30)*pw;} function Y(v){return T0+ph-((v-yMin)/(top-yMin))*ph;}
+    var svg="";
+    for(var v=yMin;v<=top;v+=stp0){svg+='<line x1="'+L0+'" x2="'+(W-R0)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#24503A" stroke-width="1"/><text x="'+(L0-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="'+fs+'" fill="#A9BFB0">'+k(Math.round(v/1000)*1000)+'</text>';}
+    if(yMin<0){svg+='<line x1="'+L0+'" x2="'+(W-R0)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#A9BFB0" stroke-width="1" opacity="0.6"/>';}
+    for(var t=0;t<=30;t+=5){svg+='<text x="'+X(t)+'" y="'+(Ht-16)+'" text-anchor="middle" font-size="'+fs+'" fill="#A9BFB0">'+t+'</text>';}
+    svg+='<text x="'+(L0+pw/2)+'" y="'+(Ht-2)+'" text-anchor="middle" font-size="'+fs+'" fill="#A9BFB0">Years from purchase</text>';
+    function line(key,from,startV){var d=from===0?"M"+X(0)+","+Y(startV):"";for(var t=Math.max(from,1);t<=30;t++){d+=(d?" L":"M")+X(t)+","+Y(c.years[t-1][key]);}return d;}
+    svg+='<path d="'+line("val",0,c.V0)+'" fill="none" stroke="#C9A24B" stroke-width="2" stroke-dasharray="6 4" opacity="0.75"/>';
+    svg+='<path d="'+line("negRent",1)+'" fill="none" stroke="#FF8A7A" stroke-width="2" stroke-dasharray="3 3"/>';
+    svg+='<path d="'+line("buyCash",1)+'" fill="none" stroke="#F1EBDD" stroke-width="2.5"/>';
+    svg+='<path d="'+line("eq",1)+'" fill="none" stroke="#7BE0A8" stroke-width="2.5"/>';
+    svg+='<line x1="'+X(H)+'" x2="'+X(H)+'" y1="'+T0+'" y2="'+(T0+ph)+'" stroke="#F1EBDD" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>';
+    svg+='<circle cx="'+X(H)+'" cy="'+Y(yh.val)+'" r="4" fill="#C9A24B"/><circle cx="'+X(H)+'" cy="'+Y(yh.eq)+'" r="5" fill="#7BE0A8"/><circle cx="'+X(H)+'" cy="'+Y(yh.buyCash)+'" r="5" fill="#F1EBDD"/><circle cx="'+X(H)+'" cy="'+Y(yh.negRent)+'" r="4" fill="#FF8A7A"/>';
+    $("chart").innerHTML=svg;
+
+    // cash flow chart
+    (function(){
+      var N=Math.min(40,Math.max(30,S.term+5)), cfs=[];
+      for(var i=0;i<N;i++)cfs.push(c.years[i].cf);
+      var cw2=$("cfchart").parentNode.clientWidth||640, nr=cw2<520, f2=nr?12:11;
+      var W2=nr?380:640,H2=nr?270:280,L2=nr?62:70,R2=14,T2=16,B2=36,pw2=W2-L2-R2,ph2=H2-T2-B2;
+      $("cfchart").setAttribute("viewBox","0 0 "+W2+" "+H2);
+      var mx2=Math.max.apply(null,cfs.concat([0])), mn2=Math.min.apply(null,cfs.concat([0]));
+      var stp=(mx2-mn2)>6000?1000:500, top2=Math.ceil(mx2/stp)*stp, bot2=Math.floor(mn2/stp)*stp; if(top2===bot2)top2+=stp;
+      function X2(t){return L2+((t-1)/(N-1))*pw2;} function Y2(v){return T2+ph2-((v-bot2)/(top2-bot2))*ph2;}
+      var o="";
+      o+='<defs><clipPath id="cfa"><rect x="'+L2+'" y="'+T2+'" width="'+pw2+'" height="'+Math.max(0,Y2(0)-T2)+'"/></clipPath><clipPath id="cfb"><rect x="'+L2+'" y="'+Y2(0)+'" width="'+pw2+'" height="'+Math.max(0,T2+ph2-Y2(0))+'"/></clipPath></defs>';
+      for(var v=bot2;v<=top2;v+=stp){o+='<line x1="'+L2+'" x2="'+(W2-R2)+'" y1="'+Y2(v)+'" y2="'+Y2(v)+'" stroke="#24503A" stroke-width="1"/><text x="'+(L2-8)+'" y="'+(Y2(v)+4)+'" text-anchor="end" font-size="'+f2+'" fill="#A9BFB0">'+money(v)+'</text>';}
+      for(var t=5;t<=N;t+=5){o+='<text x="'+X2(t)+'" y="'+(H2-16)+'" text-anchor="middle" font-size="'+f2+'" fill="#A9BFB0">'+t+'</text>';}
+      o+='<text x="'+(L2+pw2/2)+'" y="'+(H2-2)+'" text-anchor="middle" font-size="'+f2+'" fill="#A9BFB0">Years from purchase</text>';
+      var d="";for(var t=1;t<=N;t++){d+=(t===1?"M":" L")+X2(t)+","+Y2(cfs[t-1]);}
+      var area=d+" L"+X2(N)+","+Y2(0)+" L"+X2(1)+","+Y2(0)+" Z";
+      o+='<path d="'+area+'" fill="#7BE0A8" fill-opacity="0.28" clip-path="url(#cfa)"/><path d="'+area+'" fill="#FF8A7A" fill-opacity="0.28" clip-path="url(#cfb)"/>';
+      o+='<line x1="'+L2+'" x2="'+(W2-R2)+'" y1="'+Y2(0)+'" y2="'+Y2(0)+'" stroke="#F1EBDD" stroke-width="1" opacity="0.7"/>';
+      o+='<path d="'+d+'" fill="none" stroke="#C9A24B" stroke-width="2.5"/>';
+      var px=X2(S.term+0.5);
+      if(S.term+1<=N){o+='<line x1="'+px+'" x2="'+px+'" y1="'+T2+'" y2="'+(T2+ph2)+'" stroke="#F1EBDD" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/><text x="'+(px-6)+'" y="'+(T2+12)+'" text-anchor="end" font-size="'+f2+'" fill="#F1EBDD">Loan paid off</text>';}
+      $("cfchart").innerHTML=o;
+      var first=null;for(var t=1;t<=N;t++){if(cfs[t-1]>=0){first=t;break;}}
+      var after=c.years[S.term];
+      $("cfLead").innerHTML='This is rent collected minus every cost, per month. Below the line you pay out of pocket. Above it, the duplex puts money in your pocket. In year 1 it is <b class="'+(cfs[0]>=0?'pos':'neg')+'">'+money(cfs[0])+'/mo</b>.'+
+        (first===null?' Rent does not cover every cost in the years shown.':(first===1?' The other unit\'s rent covers every cost from year one.':' The other unit\'s rent first covers every cost around year <b>'+first+'</b>.'))+
+        ' The loan is paid off after year '+S.term+', and in year '+(S.term+1)+' the duplex cash flows about <b class="'+(after.cf>=0?'pos':'neg')+'">'+money(after.cf)+'/mo</b> before income taxes, with no loan payment or mortgage insurance.';
+    })();
+  }
+  var rt=null;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(render,150);});
+  render();
+})();
+</script>
+</body>
+</html>
